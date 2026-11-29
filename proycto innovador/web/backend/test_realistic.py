@@ -1,5 +1,6 @@
 """Regresiones de reloj, reinicio, ramas, sensores y causalidad del motor v2."""
 import pickle
+import secrets
 import tempfile
 import time
 import unittest
@@ -12,7 +13,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
-from . import live, service, analysis
+from . import auth, live, service, analysis
 from .main import app
 from .storage import Base
 from .paths import SEED
@@ -91,6 +92,10 @@ class ControlTests(unittest.TestCase):
         self.patches += [patch.object(live,'DATA',Path(self.tmp.name)),patch.object(live,'_entries',{})]
         for p in self.patches:p.start()
         self.client=TestClient(app)
+        username=f'test{secrets.token_hex(6)}'
+        auth.create_user('Prueba automatizada',username,'Prueba-segura-123','admin')
+        response=self.client.post('/api/auth/login',json={'username':username,'password':'Prueba-segura-123'})
+        if response.status_code!=200:raise AssertionError(response.text)
     def tearDown(self):
         live.shutdown()
         for p in reversed(self.patches):p.stop()

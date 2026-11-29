@@ -55,8 +55,10 @@ def tracking_data(r,d,hour,horizon):
     x['nota_atencion']=[known[(int(p),int(t))].nota if (int(p),int(t)) in known else '' for p,t in zip(x.pez_id,x.hora_sim)]
     return x
 
-def tracking(rid,hour,horizon,only_alerts=True,result='todos',page=0,limit=25):
-    r,d=service.get_run(rid);x=tracking_data(r,d,hour,horizon)
+def tracking(rid,hour,horizon,only_alerts=True,result='todos',page=0,limit=25,tank_ids=None):
+    r,d=service.get_run(rid)
+    if tank_ids is not None:d=d[d.pecera_id.isin(tank_ids)]
+    x=tracking_data(r,d,hour,horizon)
     counts={k:int(x.resultado.eq(k).sum()) for k in ['sin_prediccion','pendiente','aviso_correcto','falsa_alarma','muerte_sin_aviso','supervivencia_correcta']}
     tp=counts['aviso_correcto'];fp=counts['falsa_alarma'];fn=counts['muerte_sin_aviso'];tn=counts['supervivencia_correcta']
     summary=counts|{'precision':safe_ratio(tp,tp+fp),'recall':safe_ratio(tp,tp+fn),'error':safe_ratio(fp+fn,tp+fp+fn+tn),
@@ -93,8 +95,10 @@ def statistics_data(r,d,hour):
 def statistics(rid,hour):
     r,d=service.get_run(rid);return statistics_data(r,d,hour)
 
-def recommendations(rid,hour,horizon):
-    r,d=service.get_run(rid);cutoff(r,d,hour)
+def recommendations(rid,hour,horizon,tank_ids=None):
+    r,d=service.get_run(rid)
+    if tank_ids is not None:d=d[d.pecera_id.isin(tank_ids)]
+    cutoff(r,d,hour)
     x=d[d.hora_sim.eq(hour)];out=[]
     rules=[('temp_desvio','TEMP','Temperatura fuera del rango de la especie','Confirmar la lectura y revisar el control de temperatura con la ficha de la especie.'),
         ('ph_desvio','PH','pH fuera del rango de la especie','Confirmar la lectura y revisar el rango de pH registrado para la especie.'),

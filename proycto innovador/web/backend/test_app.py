@@ -1,19 +1,24 @@
 from .paths import DATA, SEED, MODELS, EXPORTS
 """Pruebas de contratos, causalidad temporal, reproducibilidad y exportación."""
 import unittest
+import secrets
 from io import BytesIO
 import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 from .main import app
-from . import service
+from . import auth, service
 from .storage import ROOT
 
 class AppTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ctx=TestClient(app);cls.client=cls.ctx.__enter__()
+        username=f'test{secrets.token_hex(6)}'
+        auth.create_user('Prueba automatizada',username,'Prueba-segura-123','admin')
+        response=cls.client.post('/api/auth/login',json={'username':username,'password':'Prueba-segura-123'})
+        if response.status_code!=200:raise AssertionError(response.text)
         cls.runs=cls.client.get('/api/corridas').json()
         cls.rid=next(r['id'] for r in cls.runs if r['origen']=='test_v3' and r['escenario']=='combinado')
     @classmethod
