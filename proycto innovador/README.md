@@ -2,7 +2,7 @@
 
 Aplicación local universitaria: React + Vite y FastAPI/Python. Conserva el modelo XGBoost calibrado del experimento local v3. No incluye demanda ni chatbot.
 
-## Ejecutar
+## Ejecutar  hola
 
 Abre `INICIAR.bat` y visita http://127.0.0.1:8000. Deja la ventana de ejecución abierta. Para detener, pulsa Ctrl+C. También puedes ejecutar `powershell -NoProfile -ExecutionPolicy Bypass -File iniciar.ps1`.
 
