@@ -5,7 +5,7 @@ import json
 from zipfile import ZipFile, ZIP_DEFLATED
 import pandas as pd
 from .paths import ROOT
-from demanda.modelo import metricas
+from prediccion.demanda.inferencia import metricas
 
 DATA = ROOT / 'datos/ventas'
 RESULTS = ROOT / 'resultados/demanda'
@@ -25,7 +25,9 @@ def cargar():
                 RESULTS / 'pronostico.csv', RESULTS / 'predicciones_test.csv',
                 RESULTS / 'predicciones_test_modelos.csv']
     if not all(p.exists() for p in archivos):
-        raise FileNotFoundError('Faltan los datos de demanda. Ejecuta: .venv/Scripts/python.exe -m demanda.ejecutar')
+        raise FileNotFoundError(
+            'Faltan los datos de demanda. Ejecuta: .venv/Scripts/python.exe -m entrenamiento.demanda.ejecutar'
+        )
     return _read(tuple(p.stat().st_mtime_ns for p in archivos))
 
 

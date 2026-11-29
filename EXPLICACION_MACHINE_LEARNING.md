@@ -112,13 +112,13 @@ No se ha demostrado con estos datos una reducción real de mortalidad o costos d
 
 **Actualización del simulador:** las nuevas corridas usan el motor v2, que permite elegir especies y condiciones, actuar sobre el agua, registrar fallos de sensores y crear ramas históricas. Se mantienen los mismos modelos v3. Las métricas de las secciones anteriores pertenecen al experimento original y no se transfieren automáticamente a v2. La web muestra también la prueba independiente de 36 corridas: a 12 horas, recall 71,98 %, precisión 21,80 % y cobertura 89,63 %. Consulta [la explicación del motor v2](proycto%20innovador/documentacion/SIMULACION_V2.md) para el protocolo, interpretación, sensores e intervenciones.
 
-- `proycto innovador/simulacion/ml/mejorar_predicciones.py`: historia, horizontes y protocolo de entrenamiento.
-- `proycto innovador/simulacion/ml/entrenar_mortalidad.py`: selección y preparación.
-- `proycto innovador/simulacion/modelos/`: modelos guardados.
+- `proycto innovador/entrenamiento/mortalidad/` contiene los protocolos de entrenamiento y evaluación.
+- `proycto innovador/prediccion/mortalidad/variables.py` prepara el historial de exposición. `inferencia.py` calcula las probabilidades y alertas.
+- `proycto innovador/prediccion/mortalidad/modelos/` contiene los modelos entrenados que puede cargar la aplicación.
 - `proycto innovador/simulacion/datos_base/evaluacion_final.csv`: métricas y matriz local.
 - `proycto innovador/simulacion/datos_base/deteccion_muertes_distintas.csv`: muertes distintas anticipadas.
 - `proycto innovador/simulacion/datos_base/intervalos_por_corrida.csv`: intervalos.
-- `proycto innovador/web/backend/live.py` y `analysis.py`: predicciones en vivo y seguimiento.
+- `proycto innovador/web/backend/live.py` y `analysis.py` coordinan el reloj y el seguimiento de las predicciones emitidas.
 - `proycto innovador/documentacion/GUIA_PRESENTACION.md`: recorrido práctico para exponer.
 
 ## Pronóstico comercial añadido

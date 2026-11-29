@@ -1,12 +1,11 @@
-from .paths import DATA, SEED, MODELS, EXPORTS
 """El motor no conoce futuros; RNG y pronósticos se preservan al reanudar."""
-import pickle,time,threading,unittest
+import pickle,time,unittest
 from unittest.mock import patch
 import numpy as np
 import pandas as pd
 from .live_engine import LiveEngine
+from .paths import SEED
 from . import live, service
-from .storage import ROOT
 
 class LiveTests(unittest.TestCase):
     def engine(self):return LiveEngine(pd.read_csv(SEED/'fichas_origen.csv'),9000,100000901,'combinado')

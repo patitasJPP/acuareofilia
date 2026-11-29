@@ -1,1 +1,1 @@
-"""Datos comerciales simulados y pronóstico semanal, separados de mortalidad."""
+"""Compatibilidad con sesiones comerciales guardadas antes de la reorganización."""

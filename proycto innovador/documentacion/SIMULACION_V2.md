@@ -80,11 +80,11 @@ powershell -File .\verificar.ps1
 
 Las pruebas cubren compatibilidad v1, pausa/reanudación repetida, cambio de corrida activa, reinicio preservando el origen, ramas reproducibles, predicciones congeladas, ausencia de futuro, efectos del recambio/aireación, independencia entre peceras, datos ausentes y lecturas de peceras vacías.
 
-El evaluador es `simulacion/ml/evaluar_motor_v2.py`. Se ejecuta como módulo desde la carpeta del proyecto y se niega a sobrescribir `informe.json` si la evaluación ya terminó. No borres el informe para ajustar usando las mismas semillas; crea un nuevo protocolo y conjunto final.
+El evaluador está en `entrenamiento/mortalidad/evaluar_motor_v2.py`. Desde la carpeta del proyecto se ejecuta con `python -m entrenamiento.mortalidad.evaluar_motor_v2`. Si la evaluación ya terminó, conserva el informe y usa un protocolo y conjunto final nuevos.
 
 ## Revisión del modelo y velocidad: experimento v4
 
-Se completó un experimento nuevo con 96 corridas del mismo motor, sin cambiar su ecuación de mortalidad. Se reservaron corridas completas: 60 para entrenamiento, 12 para calibración, 12 para validación y 12 para test. Semilla base: 471140000; las semillas son distintas de la evaluación v2 anterior. Varían especies, volumen, población, inicio e intensidad del incidente y sensores. Los datos, protocolo, configuraciones, predicciones de test y métricas están en `resultados/entrenamiento_v4/`; el código es `simulacion/ml/entrenar_motor_v2.py`.
+Se completó un experimento con 96 corridas del mismo motor. Se reservaron corridas completas: 60 para entrenamiento, 12 para calibración, 12 para validación y 12 para test. Se usó la semilla base 471140000, distinta de la evaluación v2 anterior. Varían especies, volumen, población, inicio e intensidad del incidente y sensores. El código está en `entrenamiento/mortalidad/entrenar_motor_v2.py`. Los datos, protocolo, predicciones de test, métricas y el candidato de 1 h se conservan en `resultados/entrenamiento_v4/`.
 
 Se compararon dos configuraciones XGBoost usando las mismas variables observables. Se calibraron las probabilidades en corridas exclusivas mediante regresión logística sobre el logit. Se eligió configuración y umbral por F1 de validación, exigiendo recall de al menos 65 % allí. El campo interno `umbrales.F2` se conserva por compatibilidad; en los modelos v4 la política real se identifica como `F1_recall65`. Este nombre interno no cambia el criterio usado.
 
@@ -100,7 +100,7 @@ La cobertura fue 84,60 %, 85,29 % y 86,22 % a 1, 6 y 12 horas, respectivamente. 
 
 La accuracy de 1 hora supera 98 % porque solo el 0,19 % de sus casos es positivo. Se revisaron lista de predictores, separación por corrida y causalidad de la historia; no se incluyen muerte, IDs, escenario ni parámetros ocultos. La precisión baja y el recall parcial descartan interpretar esa accuracy como predicción casi perfecta. Se conserva la misma lista de 40 variables observables del modelo anterior.
 
-Las nuevas corridas guardan versión y umbral de cada plazo. Reiniciar o crear una rama preserva esa versión. Las corridas previas continúan con v3. El archivo `simulacion/modelos/activo.json` registra qué modelo se utiliza en cada horizonte de las nuevas corridas. La pantalla y el Excel identifican el modelo aplicado; la evaluación histórica v3 permanece rotulada con su origen.
+Las nuevas corridas guardan versión y umbral de cada plazo. Reiniciar o crear una rama preserva esa versión. Las corridas previas continúan con v3. El archivo `prediccion/mortalidad/modelos/activo.json` registra qué modelo se utiliza en cada horizonte de las nuevas corridas. La pantalla y el Excel identifican el modelo aplicado.
 
 Para acelerar el motor se sustituyó el recálculo de todo el historial en cada paso por una actualización de la hora nueva. El estado de las variables se guarda dentro del checkpoint. Para checkpoints anteriores se reconstruye una sola vez usando únicamente observaciones guardadas. Una prueba compara todas las variables, disponibilidad y calidad con el cálculo completo durante las 97 observaciones de una corrida, incluidos cortes de sensores.
 

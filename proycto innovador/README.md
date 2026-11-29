@@ -31,15 +31,15 @@ Los relojes continúan al cerrar la pestaña mientras el servidor permanezca enc
 - `web/frontend/src/features`: interfaz agrupada en mortalidad, simulación y demanda.
 - `web/frontend/src/styles`: estilos compartidos; `main.jsx` conserva el punto de entrada de React.
 - `web/backend`: API, persistencia, relojes y pruebas Python.
-- `simulacion`: motor de peces, entrenamiento, modelos y datos base.
-- `demanda`: generador y pronóstico comercial con sus modelos.
+- `simulacion`: motores de peces, generador comercial y datos base.
+- `prediccion`: variables de entrada, predicciones de mortalidad y demanda y modelos entrenados que usa la aplicación.
+- `entrenamiento`: programas de entrenamiento y evaluación para mortalidad y demanda.
 - `datos/corridas`: historiales y checkpoints de peces; conserva también la base SQLite o PostgreSQL utilizada por el registro de corridas.
 - `datos/ventas`: historial comercial inicial y sesiones en `en_vivo.db` (SQLite local).
-- `resultados`: evaluaciones, pronósticos, exportaciones y capturas.
-- `documentacion`: explicaciones y registros de verificación y limpieza.
-- `herramientas`: utilidad de configuración de PostgreSQL conservada.
+- `resultados`: evaluaciones, modelos candidatos, pronósticos y exportaciones.
+- `documentacion`: explicación de los módulos y guía de presentación.
 
-Para un respaldo completo conserva datos, modelos y bases utilizadas; copia las bases locales con el servidor detenido. La configuración privada se mantiene en `.env` y no se versiona. Los archivos de compatibilidad, modelos antiguos y checkpoints conservan sus rutas.
+Para un respaldo completo conserva datos, modelos y bases utilizadas. Copia las bases locales con el servidor detenido. La configuración privada se mantiene en `.env` y no se versiona. Los checkpoints conservan sus rutas y el código mantiene las referencias que necesitan las corridas existentes.
 
 ## Explicación para la exposición
 
@@ -57,4 +57,4 @@ Desde esta carpeta:
 powershell -File .\verificar.ps1
 ```
 
-El script ejecuta las pruebas Python y el build React. No hay un linter configurado en el repositorio. El registro de la reorganización está en [LIMPIEZA_REFACTOR.md](documentacion/LIMPIEZA_REFACTOR.md).
+El script ejecuta las pruebas Python y compila React.

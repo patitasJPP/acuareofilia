@@ -10,14 +10,15 @@ from zipfile import ZipFile
 import joblib
 import pandas as pd
 from fastapi.testclient import TestClient
-from demanda.generar import MercadoSemanal, semanal
+from prediccion.demanda.inferencia import MODELOS
+from simulacion.mercado import MercadoSemanal, semanal
 from . import demand_live as dl, demand
 
 
 class CommercialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        bundle = joblib.load(dl.ROOT / 'demanda/modelos/demanda_v1.joblib')
+        bundle = joblib.load(MODELOS / 'demanda_v1.joblib')
         motor = MercadoSemanal(bundle['especies'], bundle['semilla'])
         diario = pd.concat([motor.step() for _ in range(104)], ignore_index=True)
         p = {'id': 1, 'creado': '2026-11-14', 'estado': 'pausada', 'paso': 0, 'segundos': .1,

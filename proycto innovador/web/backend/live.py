@@ -1,4 +1,3 @@
-from .paths import DATA, SEED, MODELS, EXPORTS
 """Reloj del servidor y checkpoints atómicos para simulación incremental.
 
 Un solo worker Uvicorn. Nunca calcula ni guarda observaciones de una hora futura.
@@ -9,11 +8,14 @@ import numpy as np
 import pandas as pd
 from sqlalchemy import String, Integer, Float, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
-from .storage import Base, engine as database_engine, ROOT, Session, Run, as_dict
+from .storage import Base, engine as database_engine, Session, Run, as_dict
 from . import service
-from .live_engine import LiveEngine
+from .paths import DATA, SEED
+from simulacion.motor.live_engine import LiveEngine
 from simulacion.motor.realistic_engine import RealisticEngine, configuration
-from simulacion.motor.features import prepare, IncrementalFeatures
+from prediccion.mortalidad.inferencia import puntuar_hora, score_v2
+from prediccion.mortalidad.registro import HORIZONS, current_version, models
+from prediccion.mortalidad.variables import IncrementalFeatures, historia
 
 class LiveRun(Base):
     __tablename__='pisciber_vivo'
@@ -52,7 +54,7 @@ def meta(p):
         'motor':getattr(p['engine'],'version','incremental_v1'),'version':p['engine'].hour,'duracion_paso':p.get('duracion_paso',0),
         'configuracion':getattr(p['engine'],'config',None),'rama_de':p.get('rama_de'),
         'modelo_version':p.get('modelo_version','v3'),
-        'modelos_horizontes':{str(h):b.get('version','v3') for h,b in service.models(p.get('modelo_version','v3')).items()},
+        'modelos_horizontes':{str(h):b.get('version','v3') for h,b in models(p.get('modelo_version','v3')).items()},
         'error':p.get('error',''),'nota':p.get('nota','')}
 
 def statuses():
@@ -65,26 +67,11 @@ def read(rid):
         return p['scored'].copy(),meta(p),list(getattr(p['engine'],'water_history',p['engine'].water))
 
 
-def score_v2(raw,version='v3'):
-    """Una fila sin lectura no se convierte en un riesgo igual a cero."""
-    result, features, _ = prepare(pd.DataFrame(raw))
-    available = result.prediccion_disponible
-    result['modelo_version']=version
-    for h, b in service.models(version).items():
-        result[f'riesgo_{h}h'] = np.nan
-        if available.any():
-            result.loc[available,f'riesgo_{h}h'] = service.predecir(b['pipeline'],b['calibrador'],features.loc[available,b['features']])
-        result[f'alerta_{h}h'] = result[f'riesgo_{h}h'].ge(b['umbrales']['F2'])
-        result[f'umbral_{h}h']=b['umbrales']['F2']
-        result[f'modelo_{h}h']=b.get('version','v3')
-    return result
-
-
 def labels(p):
     d = p['scored']; hour = p['engine'].hour
     death = {ev['pez_id']:ev['hora_evento'] for ev in p['engine'].events}
     d['hora_evento'] = d.pez_id.map(death)
-    for h in service.HORIZONS:
+    for h in HORIZONS:
         d[f'observado_{h}h'] = np.where(d.hora_sim+h<=hour,
             (d.hora_evento.gt(d.hora_sim)&d.hora_evento.le(d.hora_sim+h)).astype(int),np.nan)
 
@@ -104,19 +91,12 @@ def advance(e):
                 now,inputs=p['feature_state'].update(rows)
             available = now.prediccion_disponible
         else:
-            allrows,_=service.historia(pd.DataFrame(p['raw']))
+            allrows,_=historia(pd.DataFrame(p['raw']))
             now=allrows[allrows.hora_sim.eq(hour)].copy()
             inputs = now
             available = pd.Series(True,index=now.index)
         version=p.get('modelo_version','v3')
-        now['modelo_version']=version
-        for h,b in service.models(version).items():
-            now[f'riesgo_{h}h']=np.nan
-            if available.any():
-                now.loc[available,f'riesgo_{h}h']=service.predecir(b['pipeline'],b['calibrador'],inputs.loc[available,b['features']])
-            now[f'alerta_{h}h']=now[f'riesgo_{h}h'].ge(b['umbrales']['F2'])
-            now[f'umbral_{h}h']=b['umbrales']['F2']
-            now[f'modelo_{h}h']=b.get('version','v3')
+        puntuar_hora(now, inputs, available, version)
         p['scored']=pd.concat([p['scored'],now],ignore_index=True)
     labels(p)
     if hour==96:p['estado']='terminada'
@@ -158,7 +138,7 @@ def create(scenario,seed,seconds,config=None,version='incremental_v2',require_id
             r.archivo=f'vivo_{rid}.csv';s.add(LiveRun(run_id=rid));s.commit();run=as_dict(r)
         motor = RealisticEngine(fichas,100000+rid,seed,scenario,config) if version == 'incremental_v2' else LiveEngine(fichas,100000+rid,seed,scenario)
         e=Entry({'rid':rid,'engine':motor,
-            'modelo_version':model_version or (service.current_version() if version=='incremental_v2' else 'v3'),
+            'modelo_version':model_version or (current_version() if version=='incremental_v2' else 'v3'),
             'estado':'pausada','segundos':seconds,'raw':[],'scored':pd.DataFrame(),'nota':''})
         advance(e) # Solo hora cero; no ocurre ninguna muerte antes de predecir.
         _entries[rid]=e

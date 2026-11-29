@@ -4,6 +4,7 @@ datos/corridas/*.db
 datos/corridas/*.db-*
 datos/corridas/*.tmp
 resultados/exportaciones/*
+resultados/simulaciones/
 *.log
 .env
 __pycache__/

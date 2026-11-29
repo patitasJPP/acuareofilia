@@ -1,14 +1,13 @@
-from .paths import DATA, SEED, MODELS, EXPORTS
 """Pruebas de contratos, causalidad temporal, reproducibilidad y exportación."""
 import unittest
 from io import BytesIO
-import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
+from prediccion.mortalidad.variables import historia
 from .main import app
 from . import service
-from .storage import ROOT
+from .paths import SEED
 
 class AppTests(unittest.TestCase):
     @classmethod
@@ -44,8 +43,8 @@ class AppTests(unittest.TestCase):
         fichas=pd.read_csv(SEED/'fichas_origen.csv')
         f,_,_,_=service.simular_corrida(fichas,888,100000401,'combinado','nueva',horas=96)
         d=pd.DataFrame(f)
-        a,features=service.historia(d)
-        b,_=service.historia(d[d.hora_sim.le(24)])
+        a,features=historia(d)
+        b,_=historia(d[d.hora_sim.le(24)])
         keys=['corrida_id','pez_id','hora_sim']
         a=a[a.hora_sim.le(24)].sort_values(keys).reset_index(drop=True)
         b=b.sort_values(keys).reset_index(drop=True)

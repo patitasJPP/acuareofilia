@@ -17,8 +17,7 @@ from .main import app
 from .storage import Base
 from .paths import SEED
 from simulacion.motor.realistic_engine import RealisticEngine, DEFAULT_CONFIG
-from simulacion.motor.features import prepare
-from simulacion.motor.features import IncrementalFeatures
+from prediccion.mortalidad.variables import IncrementalFeatures, prepare
 
 
 class PhysicsTests(unittest.TestCase):

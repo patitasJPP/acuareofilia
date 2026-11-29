@@ -1,6 +1,4 @@
-from .paths import DATA, SEED, MODELS, EXPORTS
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Literal
 from enum import IntEnum
 from fastapi import FastAPI, HTTPException, BackgroundTasks, Query
@@ -8,7 +6,9 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 from . import service
-from .storage import ROOT, Session, Run, as_dict, engine
+from prediccion.mortalidad.registro import current_version
+from .paths import ROOT, SEED, EXPORTS
+from .storage import Session, Run, as_dict, engine
 from .export import excel
 from . import live
 from . import analysis
@@ -41,7 +41,7 @@ async def invalid(_,exc):
     return JSONResponse(status_code=404,content={'detail':str(exc)})
 
 @app.get('/api/health')
-def health():return {'estado':'lista','modelo':f'XGBoost local {service.current_version()}','base_datos':engine.dialect.name}
+def health():return {'estado':'lista','modelo':f'XGBoost local {current_version()}','base_datos':engine.dialect.name}
 
 @app.get('/api/corridas')
 def runs():
@@ -214,7 +214,6 @@ def paired(rid:int,other:int):
 @app.get('/api/evaluacion-v2')
 def evaluation_v2():
     import json
-    from .paths import ROOT
     path=ROOT/'resultados/entrenamiento_v4/informe.json'
     if not path.exists():path=ROOT/'resultados/validacion_motor_v2/informe.json'
     if not path.exists():return {'estado':'pendiente','nota':'Todavía no hay una evaluación del modelo sobre el motor v2.'}

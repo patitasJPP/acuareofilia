@@ -3,12 +3,9 @@
 Conserva las ecuaciones del simulador de entrenamiento. Cada pecera tiene su
 propio flujo aleatorio, necesario para avanzarlas a la vez y reanudar exactamente.
 """
-import sys
-from pathlib import Path
 import numpy as np
 import pandas as pd
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'ml'))
-from experimento_mortalidad import parametros_corrida, riesgo_horario, nh3_desde_tan
+from .por_lotes import parametros_corrida, riesgo_horario, nh3_desde_tan
 
 class Tank:
     def __init__(self,fichas,tid,seed,params,scenario,fish=16):

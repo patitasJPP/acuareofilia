@@ -11,20 +11,23 @@ La carpeta principal conserva `INICIAR.bat`, `iniciar.ps1`, las dependencias y e
 | `web/frontend/src/styles` | Estilos generales y del reloj de las peceras. |
 | `web/backend` | API FastAPI, conexión, estadísticas, atención de alertas, exportación y reloj del servidor. |
 | `simulacion/motor` | Motor incremental que genera las condiciones y muertes simuladas. Funciona sin interfaz web. |
-| `simulacion/ml` | Funciones de historia ambiental, preprocesamiento y experimentos de entrenamiento. |
-| `simulacion/modelos` | Modelos XGBoost calibrados a 1, 6 y 12 horas. |
+| `simulacion/motor/por_lotes.py` | Motor de la modalidad de corrida completa y cálculos compartidos. |
+| `simulacion/mercado.py` | Simulación de pedidos, ventas e inventario. |
 | `simulacion/datos_base` | Insumos y evaluaciones del experimento local v3. |
-| `datos/corridas` | CSV de corridas, checkpoints en vivo y respaldo SQLite inicial. |
-| `demanda` | Generador comercial, entrenamiento, evaluación y modelos del pronóstico semanal. |
+| `prediccion/mortalidad` | Variables, predicción de riesgo, umbrales y carga de modelos. |
+| `prediccion/mortalidad/modelos` | Modelos XGBoost por horizonte y versión. El archivo `activo.json` indica cuáles usa cada corrida nueva. |
+| `prediccion/demanda` | Variables y pronóstico comercial. El modelo que usa la aplicación está en `modelos/demanda_v1.joblib`. |
+| `entrenamiento/mortalidad` | Protocolos de entrenamiento y evaluación de los modelos de mortalidad. |
+| `entrenamiento/demanda` | Ajuste y evaluación temporal del pronóstico de ventas. |
+| `datos/corridas` | CSV de corridas, checkpoints y base SQLite local cuando se utiliza. |
 | `datos/ventas` | Historial comercial inicial en CSV y sesiones semanales en vivo en `en_vivo.db` (SQLite). |
-| `resultados/demanda` | Pronósticos, evaluación temporal, calibración e informe comercial. |
-| `resultados/exportaciones` | Excel y capturas generados por la aplicación. |
+| `resultados/demanda` | Pronósticos, evaluación temporal, calibración, informe y modelos candidatos. |
+| `resultados/entrenamiento_v4` | Evaluación, predicciones de prueba y modelo candidato de mortalidad v4 a 1 h. |
+| `resultados/exportaciones` | Excel que genera la aplicación. |
 | `resultados/simulaciones` | Resultados CSV del motor ejecutado de forma independiente. |
-| `logs` | Registros del servidor. |
 | `documentacion` | Guía de presentación, funcionalidades y estructura. |
-| `herramientas` | Utilidad de configuración de PostgreSQL; las migraciones puntuales antiguas se retiraron en la limpieza aprobada. |
 
-El backend coordina los módulos; el motor no importa componentes de React ni endpoints. `web/backend/live_engine.py` es una referencia de compatibilidad para abrir checkpoints previos a la reorganización. Los modelos y las corridas se conservaron.
+El backend coordina la simulación y carga los modelos para predecir. Los programas de entrenamiento se ejecutan por separado. `entrenar_mortalidad.py`, `demanda/generar.py`, `simulacion/motor/features.py` y `web/backend/live_engine.py` mantienen los nombres que usan los modelos y estados ya guardados.
 
 Ejecutar el motor por separado desde la carpeta principal:
 

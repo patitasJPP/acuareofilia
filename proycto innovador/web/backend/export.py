@@ -1,11 +1,11 @@
 from .labels import LABELS
-from .paths import ROOT, DATA, SEED, MODELS, EXPORTS
+from .paths import ROOT
 """Informe XLSX por corrida: datos completos, cortes y evaluación."""
 from io import BytesIO
 import pandas as pd
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.formatting.rule import ColorScaleRule
-from .service import get_run, snapshot_data, evaluate, metrics, models, conditions
+from .service import get_run, snapshot_data, evaluate, metrics, conditions
 from . import analysis
 
 def excel(rid,hour,horizon):

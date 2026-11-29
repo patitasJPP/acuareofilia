@@ -7,7 +7,7 @@ El motor v1 permanece intacto para poder abrir sus checkpoints.
 from copy import deepcopy
 import numpy as np
 import pandas as pd
-from .live_engine import parametros_corrida, riesgo_horario, nh3_desde_tan
+from .por_lotes import parametros_corrida, riesgo_horario, nh3_desde_tan
 
 VERSION = 'incremental_v2'
 LEVELS = {'leve': .35, 'moderado': .8, 'severo': 1.5}

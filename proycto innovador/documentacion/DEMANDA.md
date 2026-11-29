@@ -98,10 +98,10 @@ Los filtros recalculan las métricas sobre los casos correspondientes. El error 
 
 ## 8. Dónde está cada archivo
 
-- `demanda/generar.py`: simulación de pedidos, ventas y stock.
-- `demanda/modelo.py`: variables pasadas, entrenamiento, pronóstico, métricas e intervalos.
-- `demanda/ejecutar.py`: proceso reproducible completo.
-- `demanda/modelos`: modelo seleccionado con historial y los dos modelos entrenados de comparación.
+- `simulacion/mercado.py` simula pedidos, ventas y stock.
+- `prediccion/demanda/inferencia.py` calcula variables, pronósticos, métricas e intervalos.
+- `entrenamiento/demanda` contiene el ajuste y el programa que reproduce el experimento.
+- `prediccion/demanda/modelos` guarda el modelo seleccionado. Los modelos de comparación están en `resultados/demanda/candidatos`.
 - `datos/ventas`: historial diario y agregado semanal.
 - `resultados/demanda`: informe, calibración, prueba y pronóstico futuro.
 - `web/backend/demand.py`: consulta de resultados y descarga ZIP.
@@ -113,10 +113,10 @@ Los filtros recalculan las métricas sobre los casos correspondientes. El error 
 Usa las mismas dependencias de `requirements.txt`. Desde `proycto innovador`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m demanda.ejecutar --semilla 20261114
+.\.venv\Scripts\python.exe -m entrenamiento.demanda.ejecutar --semilla 20261114
 ```
 
-La misma semilla reproduce el historial y los resultados. Para otra realización cambia el número, por ejemplo `20261115`. El comando reemplaza los archivos comerciales actuales; copia primero `datos/ventas`, `resultados/demanda` y `demanda/modelos` si quieres conservar la comparación. No altera corridas de mortalidad.
+La misma semilla reproduce el historial y los resultados. Para otra realización cambia el número, por ejemplo `20261115`. El comando reemplaza los archivos comerciales actuales. Copia primero `datos/ventas`, `resultados/demanda` y `prediccion/demanda/modelos` si quieres conservar la comparación.
 
 Al terminar, pulsa otra sección y vuelve a **Ventas y demanda** o recarga la página. La API detecta las fechas de modificación de los resultados. Evita consultar mientras se reescriben los archivos. El botón de descarga incluye el experimento comercial completo, con independencia del filtro elegido.
 

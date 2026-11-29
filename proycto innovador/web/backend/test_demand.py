@@ -6,8 +6,9 @@ from zipfile import ZipFile
 import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
-from demanda.generar import generar, semanal
-from demanda.modelo import variables, aprendizaje, predecir, metricas, radios_calibracion, intervalos
+from entrenamiento.demanda.ajuste import aprendizaje, radios_calibracion
+from prediccion.demanda.inferencia import variables, predecir, metricas, intervalos
+from simulacion.mercado import generar, semanal
 from . import demand
 
 

@@ -1,60 +1,21 @@
-from .paths import DATA, SEED, MODELS as MODEL_DIR, EXPORTS
-"""Inferencia causal con historia hasta t; ningún desenlace entra al modelo."""
-from pathlib import Path
-import sys, json, hashlib
+"""Registro, consulta y coordinación de corridas para la API."""
 from functools import lru_cache
+import json
+
 import numpy as np
 import pandas as pd
-import joblib
-from .storage import ROOT, Session, Run, as_dict
 
-from .paths import ML
-sys.path.insert(0,str(ML))
-from mejorar_predicciones import historia
-from experimento_mortalidad import predecir, simular_corrida, metricas
+from prediccion.mortalidad.inferencia import metricas, score
+from prediccion.mortalidad.registro import HORIZONS, models
+from simulacion.motor.por_lotes import simular_corrida
 
-HORIZONS=[1,6,12]
-SCENARIOS=['estable','amonio','hipoxia','termico','ph','combinado']
 from .labels import LABELS
-MODELS={}
-MODEL_VERSIONS={}
+from .paths import DATA, SEED
+from .storage import Session, Run, as_dict
 
-def models(version='v3'):
-    if version!='v3':
-        if version!='v4':raise ValueError('Versión de modelo desconocida')
-        if version not in MODEL_VERSIONS:
-            MODEL_VERSIONS[version]={h:joblib.load(MODEL_DIR/version/f'modelo_{h}h.joblib') for h in HORIZONS}
-            manifest=MODEL_DIR/'activo.json'
-            if manifest.exists():
-                active=json.loads(manifest.read_text(encoding='utf-8'))
-                for h,source in active.get('horizontes',{}).items():
-                    if source=='v3':MODEL_VERSIONS[version][int(h)]=models()[int(h)]
-        return MODEL_VERSIONS[version]
-    if not MODELS:
-        for h in HORIZONS: MODELS[h]=joblib.load(MODEL_DIR/f'modelo_{h}h.joblib')
-    return MODELS
-
-
-def current_version():
-    # La activación solo ocurre tras cerrar y revisar el experimento.
-    path=MODEL_DIR/'activo.json'
-    return json.loads(path.read_text(encoding='utf-8'))['version'] if path.exists() else 'v3'
 
 def clean(df):
     return json.loads(df.replace([np.inf,-np.inf],np.nan).to_json(orient='records',force_ascii=False))
-
-def score(d,events):
-    d,features=historia(d)
-    deaths=events[events.evento.eq('muerte')][['corrida_id','pez_id','hora_evento']]
-    d=d.merge(deaths,on=['corrida_id','pez_id'],how='left',validate='many_to_one')
-    for h,b in models().items():
-        d[f'riesgo_{h}h']=predecir(b['pipeline'],b['calibrador'],d[b['features']])
-        d[f'alerta_{h}h']=d[f'riesgo_{h}h'].ge(b['umbrales']['F2'])
-        # Todos los casos, positivos y negativos, necesitan seguimiento completo.
-        d[f'observado_{h}h']=np.where(d.hora_sim+h<=96,
-            (d.hora_evento.gt(d.hora_sim)&d.hora_evento.le(d.hora_sim+h)).astype(int),np.nan)
-    d=d.drop(columns=['muere_siguiente_hora','particion'],errors='ignore')
-    return d
 
 def initialize():
     models()

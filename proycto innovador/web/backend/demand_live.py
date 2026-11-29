@@ -15,8 +15,8 @@ import time
 from zipfile import ZipFile, ZIP_DEFLATED
 import joblib
 import pandas as pd
-from demanda.generar import MercadoSemanal, semanal
-from demanda.modelo import predecir, intervalos, metricas, NOMBRES
+from prediccion.demanda.inferencia import MODELOS, NOMBRES, intervalos, metricas, predecir
+from simulacion.mercado import MercadoSemanal, semanal
 from .paths import ROOT
 from . import demand
 
@@ -83,7 +83,7 @@ def create(seconds=1.):
         actual = load()
         if actual and actual['estado'] == 'activa':
             raise ValueError('Pausa la sesión comercial antes de crear otra.')
-        bundle = joblib.load(ROOT / 'demanda/modelos/demanda_v1.joblib')
+        bundle = joblib.load(MODELOS / 'demanda_v1.joblib')
         info, hist, *_ = demand.cargar()
         if bundle['semilla'] != info['semilla']:
             raise ValueError('El modelo y los datos comerciales no pertenecen al mismo experimento.')

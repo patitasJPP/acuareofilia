@@ -1,13 +1,11 @@
-from .labels import simulation_name
 """Registro persistente. SQLite local; PostgreSQL mediante DATABASE_URL."""
 import os
-from pathlib import Path
 from datetime import datetime, timezone
 from sqlalchemy import create_engine, String, Integer, Text, DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from .paths import ROOT, DATA
-(DATA).mkdir(exist_ok=True)
+from .labels import simulation_name
 # Variables locales opcionales; el archivo .env nunca se versiona.
 if (ROOT/'.env').exists():
     for line in (ROOT/'.env').read_text(encoding='utf-8').splitlines():

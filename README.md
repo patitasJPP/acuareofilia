@@ -122,10 +122,13 @@ Para comprobar el proyecto, desde `proycto innovador` ejecuta `powershell -File 
 ## 7. Organización
 
 - `proycto innovador/web`: interfaz React y API Python.
-- `proycto innovador/simulacion`: motor, código de machine learning, modelos y datos base.
+- `proycto innovador/simulacion`: motores de peces y del mercado comercial, con las fichas y datos base de simulación.
+- `proycto innovador/prediccion`: preparación de variables, código que calcula predicciones y modelos entrenados que usa la aplicación.
+- `proycto innovador/entrenamiento`: scripts para reproducir el entrenamiento y la evaluación.
 - `proycto innovador/datos/corridas`: registros y checkpoints; no los muevas manualmente.
 - `proycto innovador/resultados`: Excel y salidas.
 - `proycto innovador/documentacion`: guía de presentación y estructura.
-- `archivo_historico`: experimentos y notebooks anteriores.
+
+El material histórico retirado del árbol activo se conserva en el commit `87d2fd4`. Puedes consultarlo con `git ls-tree -r 87d2fd4 -- archivo_historico`.
 
 Para más detalle, consulta [la estructura](proycto%20innovador/documentacion/ESTRUCTURA.md).
